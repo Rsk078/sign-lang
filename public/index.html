@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SignBridge</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">SignBridge <span class="tag">POC</span></div>
+    <label class="field">Sign language
+      <select id="signLang">
+        <option value="asl">ASL · American</option>
+        <option value="isl">ISL · Indian</option>
+      </select>
+    </label>
+    <label class="field">Output
+      <select id="targetLang"></select>
+    </label>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-mode="library" aria-selected="false">Library</button>
+      <button role="tab" data-mode="translate" aria-selected="true">Translate</button>
+      <button role="tab" data-mode="teach" aria-selected="false">Teach</button>
+      <button role="tab" data-mode="learn" aria-selected="false">Learn</button>
+    </nav>
+    <button id="captionBtn" class="ghost" title="Big captions for screen sharing in a meeting">Caption mode</button>
+  </header>
+
+  <!-- Library: the sign dictionary, by category -->
+  <section id="libraryView" class="library" hidden>
+    <div class="lib-head">
+      <h1 id="libTitle">Sign library</h1>
+      <p id="libSummary" class="meta"></p>
+    </div>
+    <nav id="libCats" class="lib-cats" aria-label="Categories"></nav>
+    <div id="libGrid" class="lib-grid"></div>
+    <p class="meta credits" id="libCredits"></p>
+  </section>
+
+  <main class="layout" id="workspace">
+    <section class="stage-col">
+      <div id="stage" class="stage">
+        <video id="video" playsinline muted></video>
+        <img id="image" alt="" hidden>
+        <canvas id="overlay"></canvas>
+        <div id="liveSign" class="live-sign" hidden></div>
+        <div id="countdown" class="countdown" hidden></div>
+        <div id="captions" class="captions">
+          <div id="capGloss" class="cap-gloss"></div>
+          <div id="capText" class="cap-text"></div>
+        </div>
+        <div id="stageMsg" class="stage-msg">Loading hand and body tracking…</div>
+      </div>
+      <div class="stage-bar">
+        <label class="field inline">Source
+          <select id="source">
+            <option value="camera">Camera</option>
+            <option value="file">Video file…</option>
+            <option value="img:thumb_up.jpg">Test image: thumbs up</option>
+            <option value="img:victory.jpg">Test image: victory</option>
+            <option value="img:pointing_up.jpg">Test image: pointing up</option>
+            <option value="img:fist.jpg">Test image: fist</option>
+          </select>
+        </label>
+        <input type="file" id="fileInput" accept="video/*" hidden>
+        <span id="status" class="status"></span>
+      </div>
+      <p class="hint tip">Sign one word at a time: raise your hands, sign, then lower them or hold still briefly. Keep your shoulders in view.</p>
+    </section>
+
+    <aside class="panel">
+      <!-- Translate -->
+      <section data-panel="translate">
+        <p id="readyNote" class="note"></p>
+        <h2>Sentence</h2>
+        <div id="sentence" class="chips" aria-live="polite"><span class="placeholder">Signs you make appear here</span></div>
+        <div class="row">
+          <button id="translateBtn" class="primary">Translate</button>
+          <button id="undoBtn">Undo</button>
+          <button id="clearBtn">Clear</button>
+        </div>
+        <div class="toggles">
+          <label><input type="checkbox" id="autoTranslate" checked> Translate when hands drop</label>
+          <label><input type="checkbox" id="speakOut" checked> Speak result</label>
+          <label><input type="checkbox" id="useBuiltin" checked> Built-in gestures (👍 👎 ✋ ✌️ ☝️ 🤟)</label>
+        </div>
+        <div class="result">
+          <div id="resultText" class="result-text" lang="en">—</div>
+          <div id="resultMeta" class="meta"></div>
+        </div>
+        <div class="row between">
+          <h2>Transcript</h2>
+          <button id="copyBtn" class="small">Copy</button>
+        </div>
+        <ol id="history" class="history"></ol>
+      </section>
+
+      <!-- Teach -->
+      <section data-panel="teach" hidden>
+        <h2>Teach <span class="langName"></span> signs</h2>
+        <p class="hint">Add your own recordings for signs that aren't recognized yet, or to adapt to your signing. Record 5+ samples, ideally by a fluent signer.</p>
+        <label class="field">Sign
+          <select id="teachSign"></select>
+        </label>
+        <div class="row">
+          <input id="customSign" placeholder="…or type a new sign, e.g. INTERVIEW" maxlength="30">
+          <button id="addCustom">Use</button>
+        </div>
+        <a id="teachRef" class="ref" target="_blank" rel="noopener">How to sign it ↗</a>
+        <div class="row">
+          <button id="rec1" class="primary">Record 1</button>
+          <button id="rec5">Record 5</button>
+        </div>
+        <div id="recStatus" class="meta">After a 3-second countdown you have 3 seconds: raise your hands, sign once, lower them.</div>
+        <h2>Your recordings</h2>
+        <table class="trained"><tbody id="trainedList"></tbody></table>
+        <label class="field">Strictness <span id="thrLabel" class="meta"></span>
+          <input type="range" id="strictness" min="0.6" max="1.8" step="0.1" value="1">
+        </label>
+        <div class="row">
+          <button id="exportBtn" class="small">Export JSON</button>
+          <label class="button small">Import JSON<input type="file" id="importInput" accept="application/json" hidden></label>
+        </div>
+      </section>
+
+      <!-- Learn -->
+      <section data-panel="learn" hidden>
+        <h2>Practice</h2>
+        <label class="field">Sign
+          <select id="learnSign"></select>
+        </label>
+        <div class="ref-wrap">
+          <img id="refImg" class="ref-img" alt="" hidden>
+          <canvas id="refCanvas" class="ref-canvas" width="320" height="240"></canvas>
+        </div>
+        <div id="refNote" class="meta"></div>
+        <a id="learnRef" class="ref" target="_blank" rel="noopener">Watch examples ↗</a>
+        <div class="meter"><div id="matchBar" class="meter-fill"></div></div>
+        <div class="row between">
+          <span id="matchPct" class="big-pct">–</span>
+          <button id="nextSign">Next sign</button>
+        </div>
+        <div id="learnMsg" class="meta">Do the sign, then lower your hands. Your attempt is scored against the reference recordings.</div>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="signDialog" class="sign-dialog">
+    <form method="dialog" class="dlg-close"><button aria-label="Close">✕</button></form>
+    <div class="dlg-body">
+      <div class="dlg-media">
+        <img id="dlgImg" alt="" hidden>
+        <canvas id="dlgCanvas" width="360" height="270" hidden></canvas>
+        <p id="dlgNoMedia" class="meta" hidden>No reference recording bundled for this sign.</p>
+      </div>
+      <div class="dlg-info">
+        <h2 id="dlgTitle"></h2>
+        <p id="dlgMeaning" class="dlg-meaning"></p>
+        <p id="dlgStatus" class="meta"></p>
+        <p id="dlgSource" class="meta"></p>
+        <div class="row">
+          <button id="dlgPractice" class="primary">Practice</button>
+          <button id="dlgRecord">Record it</button>
+        </div>
+        <div class="row">
+          <a id="dlgVideos" class="ref" target="_blank" rel="noopener">Watch examples ↗</a>
+          <a id="dlgDict" class="ref" target="_blank" rel="noopener" hidden>ISLRTC dictionary ↗</a>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

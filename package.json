@@ -1,0 +1,21 @@
+{
+  "name": "sign-lang",
+  "version": "0.1.0",
+  "private": true,
+  "description": "POC: sign language (ASL / ISL) to English, Hindi and other languages, in the browser",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "data:eval": "node tools/templates.mjs eval isl && node tools/templates.mjs eval asl",
+    "data:build": "node tools/templates.mjs build isl && node tools/templates.mjs build asl"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.13.0",
+    "@mediapipe/tasks-vision": "1.2.3",
+    "compression": "1.8.2",
+    "express": "5.3.0"
+  }
+}
